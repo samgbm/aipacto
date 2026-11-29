@@ -6,6 +6,7 @@ import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js"
 
 import { FundPactModal } from "@/components/FundPactModal"
 import { GuardrailPanel } from "@/components/GuardrailPanel"
+import { VerifyDeliverable } from "@/components/VerifyDeliverable"
 import { VoiceOrb } from "@/components/VoiceOrb"
 import { PollarConnectButton, useLanguage, useWalletShell } from "@/components/providers"
 import { DEMO_DEVNET_ADDRESS, formatUsdc, truncateAddress } from "@/lib/format"
@@ -347,6 +348,9 @@ export function Dashboard() {
                     >
                       {copy.explorer}
                     </a>
+                  ) : null}
+                  {pact.status === "FUNDED" || pact.status === "VERIFYING" || pact.status === "SETTLED" ? (
+                    <VerifyDeliverable pact={pact} onUpdate={ledger.replace} />
                   ) : null}
                 </li>
               ))}

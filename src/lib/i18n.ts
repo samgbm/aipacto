@@ -82,6 +82,20 @@ export type Copy = {
   browserVoice: string
   elevenVoice: string
   voiceBlock: string
+  verify: string
+  verifying: string
+  verifyUrl: string
+  verifyHint: string
+  x402Link: string
+  settlementLink: string
+  verifyError: string
+  stepChallenge: string
+  stepPaying: string
+  stepPaid: string
+  stepOracle: string
+  stepSettled: string
+  stepRejected: string
+  proofExcerpt: string
 }
 
 export const COPY: Record<Locale, Copy> = {
@@ -165,6 +179,20 @@ export const COPY: Record<Locale, Copy> = {
     browserVoice: "Browser voice",
     elevenVoice: "ElevenLabs",
     voiceBlock: "Over-cap sample",
+    verify: "Verify Deliverable",
+    verifying: "Verifying…",
+    verifyUrl: "Proof URL",
+    verifyHint: "Public page the oracle scrapes before it releases escrow.",
+    x402Link: "x402 fee on Explorer",
+    settlementLink: "Escrow payout on Explorer",
+    verifyError: "The deliverable could not be verified.",
+    stepChallenge: "x402 payment required",
+    stepPaying: "Paying 0.01 USDC on Devnet",
+    stepPaid: "Micropayment confirmed",
+    stepOracle: "Scraping the proof and judging it",
+    stepSettled: "Escrow released",
+    stepRejected: "Deliverable not accepted",
+    proofExcerpt: "Proof excerpt",
   },
   es: {
     tagline: "Custodia por voz en Solana",
@@ -246,6 +274,20 @@ export const COPY: Record<Locale, Copy> = {
     browserVoice: "Voz del navegador",
     elevenVoice: "ElevenLabs",
     voiceBlock: "Ejemplo sobre el tope",
+    verify: "Verificar entregable",
+    verifying: "Verificando…",
+    verifyUrl: "URL de prueba",
+    verifyHint: "Página pública que el oráculo lee antes de liberar la custodia.",
+    x402Link: "Comisión x402 en Explorer",
+    settlementLink: "Pago de custodia en Explorer",
+    verifyError: "No se pudo verificar el entregable.",
+    stepChallenge: "Pago x402 requerido",
+    stepPaying: "Pagando 0.01 USDC en Devnet",
+    stepPaid: "Micropago confirmado",
+    stepOracle: "Leyendo la prueba y evaluándola",
+    stepSettled: "Custodia liberada",
+    stepRejected: "Entregable no aceptado",
+    proofExcerpt: "Extracto de la prueba",
   },
   pt: {
     tagline: "Custódia por voz na Solana",
@@ -327,6 +369,20 @@ export const COPY: Record<Locale, Copy> = {
     browserVoice: "Voz do navegador",
     elevenVoice: "ElevenLabs",
     voiceBlock: "Exemplo acima do teto",
+    verify: "Verificar entrega",
+    verifying: "A verificar…",
+    verifyUrl: "URL da prova",
+    verifyHint: "Página pública que o oráculo lê antes de liberar a custódia.",
+    x402Link: "Taxa x402 no Explorer",
+    settlementLink: "Pagamento da custódia no Explorer",
+    verifyError: "Não foi possível verificar a entrega.",
+    stepChallenge: "Pagamento x402 necessário",
+    stepPaying: "A pagar 0.01 USDC na Devnet",
+    stepPaid: "Micropagamento confirmado",
+    stepOracle: "A ler a prova e a avaliá-la",
+    stepSettled: "Custódia liberada",
+    stepRejected: "Entrega não aceite",
+    proofExcerpt: "Trecho da prova",
   },
 }
 

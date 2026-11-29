@@ -46,6 +46,31 @@ export const pactSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
+  verification_url: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  x402_signature: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  x402_explorer_url: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  settlement_signature: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  settlement_explorer_url: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
 })
 
 export type PactStatus = z.infer<typeof pactStatusSchema>

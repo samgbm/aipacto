@@ -14,6 +14,7 @@
     "@ai-sdk/openai": "^4.0.125",
     "@elevenlabs/elevenlabs-js": "^2.80.0",
     "@elevenlabs/react": "^1.24.0",
+    "@mendable/firecrawl-js": "^4.57.0",
     "@pollar/core": "0.12.0",
     "@pollar/react": "0.12.0",
     "@solana/spl-token": "^0.4.15",

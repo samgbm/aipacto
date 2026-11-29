@@ -1,6 +1,7 @@
 import { connection } from "next/server"
 import { z } from "zod"
 
+import { assertPublicHttpUrl } from "@/lib/firecrawl"
 import { apiJson } from "@/lib/http"
 import { createCorrelationId, logError } from "@/lib/logger"
 import { insertPact, listPacts } from "@/lib/pact-store"
@@ -11,6 +12,8 @@ const createBody = z.object({
   description: z.string().trim().max(500).nullable().optional(),
   amountUsdc: z.number().positive().max(1_000_000),
   wallet: z.string().trim().min(1).max(128).nullable().optional(),
+  counterpartyWallet: z.string().trim().min(32).max(64).nullable().optional(),
+  verificationUrl: z.string().trim().max(300).nullable().optional(),
   locale: pactLocaleSchema.optional(),
 })
 
@@ -36,6 +39,16 @@ export async function POST(request: Request) {
       return apiJson({ ok: false, error: "Invalid pact." }, 400, correlationId)
     }
 
+    let verificationUrl: string | null = null
+    if (parsed.data.verificationUrl) {
+      try {
+        verificationUrl = assertPublicHttpUrl(parsed.data.verificationUrl)
+      } catch (urlError) {
+        const message = urlError instanceof Error ? urlError.message : "Invalid proof URL."
+        return apiJson({ ok: false, error: message }, 400, correlationId)
+      }
+    }
+
     const now = new Date().toISOString()
     const pact = pactSchema.parse({
       id: crypto.randomUUID(),
@@ -44,10 +57,11 @@ export async function POST(request: Request) {
       status: "DRAFT",
       amount_usdc: parsed.data.amountUsdc,
       creator_wallet: parsed.data.wallet ?? null,
-      counterparty_wallet: null,
+      counterparty_wallet: parsed.data.counterpartyWallet ?? null,
       locale: parsed.data.locale ?? "en",
       created_at: now,
       updated_at: now,
+      verification_url: verificationUrl,
     })
     const saved = await insertPact(pact)
     return apiJson({ ok: true, data: { pact: saved } }, 201, correlationId)

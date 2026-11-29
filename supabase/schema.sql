@@ -1,4 +1,4 @@
--- Pacto ledger. Increment 2 adds guardrail scam patterns and Devnet fund signatures.
+-- Pacto ledger. Increment 4 adds the deliverable URL and Devnet settlement proofs.
 -- Tables: pacts, guardrail_policies, telemetry_logs, social_streaks.
 -- Realtime publication: pacts, telemetry_logs.
 -- Client Data API access is limited to reading and drafting pacts.
@@ -15,6 +15,11 @@ create table public.pacts (
   locale text not null default 'en',
   fund_signature text,
   fund_explorer_url text,
+  verification_url text,
+  x402_signature text,
+  x402_explorer_url text,
+  settlement_signature text,
+  settlement_explorer_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint pacts_status_check check (status in ('DRAFT', 'FUNDED', 'VERIFYING', 'SETTLED', 'BLOCKED')),

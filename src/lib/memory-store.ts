@@ -62,6 +62,11 @@ export function seedMemoryPacts(): void {
       updated_at: now,
       fund_signature: null,
       fund_explorer_url: null,
+      verification_url: null,
+      x402_signature: null,
+      x402_explorer_url: null,
+      settlement_signature: null,
+      settlement_explorer_url: null,
     },
     {
       id: "22222222-2222-4222-8222-222222222222",
@@ -76,6 +81,11 @@ export function seedMemoryPacts(): void {
       updated_at: now,
       fund_signature: null,
       fund_explorer_url: null,
+      verification_url: null,
+      x402_signature: null,
+      x402_explorer_url: null,
+      settlement_signature: null,
+      settlement_explorer_url: null,
     },
   ]
   seeded = true
