@@ -60,6 +60,8 @@ export function seedMemoryPacts(): void {
       locale: "en",
       created_at: now,
       updated_at: now,
+      fund_signature: null,
+      fund_explorer_url: null,
     },
     {
       id: "22222222-2222-4222-8222-222222222222",
@@ -72,6 +74,8 @@ export function seedMemoryPacts(): void {
       locale: "es",
       created_at: now,
       updated_at: now,
+      fund_signature: null,
+      fund_explorer_url: null,
     },
   ]
   seeded = true

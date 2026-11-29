@@ -1,4 +1,4 @@
--- Increment 1 ledger for Pacto.
+-- Pacto ledger. Increment 2 adds guardrail scam patterns and Devnet fund signatures.
 -- Tables: pacts, guardrail_policies, telemetry_logs, social_streaks.
 -- Realtime publication: pacts, telemetry_logs.
 -- Client Data API access is limited to reading and drafting pacts.
@@ -13,6 +13,8 @@ create table public.pacts (
   creator_wallet text,
   counterparty_wallet text,
   locale text not null default 'en',
+  fund_signature text,
+  fund_explorer_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint pacts_status_check check (status in ('DRAFT', 'FUNDED', 'VERIFYING', 'SETTLED', 'BLOCKED')),
@@ -26,6 +28,7 @@ create table public.guardrail_policies (
   daily_cap_usdc numeric(18, 6),
   per_tx_cap_usdc numeric(18, 6),
   emergency_freeze boolean not null default false,
+  blocked_domains text[] not null default '{}',
   status text not null default 'ACTIVE',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

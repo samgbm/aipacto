@@ -21,6 +21,8 @@
 - Never commit `.env` or `.env.local` files. 
  
 
-# Active Modifier: Increment 1 Rules 
-- Use `@pollar/core@0.12.1` and `@pollar/react@0.12.1` for wallet auth; gracefully render a Demo Devnet Wallet fallback button if `NEXT_PUBLIC_POLLAR_API_KEY` is missing so the UI never crashes. 
-- Use `@supabase/supabase-js@2.119.2` with typed helpers in `src/lib/supabase.ts` and an in-memory fallback store if Supabase env vars are not yet configured. 
+# Active Modifier: Increment 2 Rules
+- Use `@solana/web3.js@1.98.4` + `@solana/spl-token@0.4.15` (NEVER mix with `@solana/web3.js` v2 / `@solana/kit`).
+- Every on-chain action must write a Solana Memo instruction containing `pacto:<pactId>:<action>` and return a real `https://explorer.solana.com/tx/<sig>?cluster=devnet` link.
+- Guardrail evaluation MUST execute server-side in `src/lib/guardrails.ts` before any transaction is built or signed.
+- Use `@pollar/react` Ramp checkout for local bank QR funding, and keep the Demo Devnet Wallet fallback when `NEXT_PUBLIC_POLLAR_API_KEY` is missing. 

@@ -5,6 +5,7 @@ export type Locale = (typeof LOCALES)[number]
 export type Copy = {
   tagline: string
   guardrail: string
+  frozenBadge: string
   connect: string
   demo: string
   disconnect: string
@@ -23,19 +24,55 @@ export type Copy = {
   quickBody: string
   createError: string
   amount: string
+  invalidAmount: string
+  perTx: string
+  daily: string
+  freeze: string
+  unfreeze: string
+  domains: string
+  domainsHint: string
+  savePolicy: string
+  savingPolicy: string
+  savedPolicy: string
+  testBlock: string
+  checking: string
+  blockedTitle: string
+  dismiss: string
+  fund: string
+  fundTitle: string
+  close: string
+  tabQr: string
+  tabDevnet: string
+  previewTitle: string
+  previewHint: string
+  openRamp: string
+  rampUnavailable: string
+  lockDevnet: string
+  locking: string
+  explorer: string
+  vault: string
+  policyError: string
+  fundError: string
+  demoPolicy: string
+  domainLabel: string
+  domainHint: string
+  settlementUsdc: string
+  settlementSol: string
+  guardrailTitle: string
+  risk: string
 }
 
 export const COPY: Record<Locale, Copy> = {
   en: {
     tagline: "Voice-first escrow on Solana",
     guardrail: "ACTIVE",
+    frozenBadge: "FROZEN",
     connect: "Connect wallet",
     demo: "Demo Devnet Wallet",
     disconnect: "Disconnect",
     connected: "Connected",
     heroTitle: "Speak a pact into escrow",
-    heroBody:
-      "The ElevenLabs voice orb arrives in a later increment. Draft a pact here and watch the ledger move.",
+    heroBody: "Set a hard spend cap, fund with a local bank QR or Devnet USDC, and let the guardrail stop an unsafe transfer before it is signed.",
     quickCreate: "Quick Create Pact",
     creating: "Creating…",
     feedTitle: "Live Pacts",
@@ -48,17 +85,53 @@ export const COPY: Record<Locale, Copy> = {
     quickBody: "Draft created from the Pacto dashboard.",
     createError: "The pact could not be saved.",
     amount: "Amount",
+    invalidAmount: "Enter a USDC amount greater than zero.",
+    perTx: "Per-transaction cap (USDC)",
+    daily: "Daily spend limit (USDC)",
+    freeze: "Emergency Freeze Wallet",
+    unfreeze: "Unfreeze wallet",
+    domains: "Blocked scam patterns",
+    domainsHint: "One pattern per line. A transfer that mentions one of these is rejected before signing.",
+    savePolicy: "Save guardrails",
+    savingPolicy: "Saving…",
+    savedPolicy: "Guardrails saved",
+    testBlock: "Test Guardrail Block (200 USDC)",
+    checking: "Checking…",
+    blockedTitle: "BLOCKED BY GUARDRAIL",
+    dismiss: "Dismiss",
+    fund: "Fund pact",
+    fundTitle: "Fund pact",
+    close: "Close",
+    tabQr: "Local Bank QR",
+    tabDevnet: "Instant Devnet USDC",
+    previewTitle: "Local fiat preview",
+    previewHint: "Indicative preview. Pollar quotes the live PEN, ARS, BRL, or USD corridor.",
+    openRamp: "Open Pollar QR checkout",
+    rampUnavailable: "Pollar QR checkout appears when a Pollar key is configured. This preview shows the local fiat amount.",
+    lockDevnet: "Lock on Devnet",
+    locking: "Locking on Devnet…",
+    explorer: "View on Solana Explorer",
+    vault: "Escrow vault",
+    policyError: "The guardrail policy could not be saved.",
+    fundError: "The pact could not be funded.",
+    demoPolicy: "Guardrails are stored for this wallet.",
+    domainLabel: "Counterparty domain",
+    domainHint: "Optional. Checked against the scam list before the transaction is built.",
+    settlementUsdc: "USDC locked in the Devnet escrow.",
+    settlementSol: "Devnet lock confirmed with the pact memo. The vault had no USDC, so the transaction locks SOL.",
+    guardrailTitle: "Guardrail engine",
+    risk: "Risk",
   },
   es: {
     tagline: "Custodia por voz en Solana",
     guardrail: "ACTIVO",
+    frozenBadge: "CONGELADO",
     connect: "Conectar billetera",
     demo: "Billetera demo en Devnet",
     disconnect: "Desconectar",
     connected: "Conectada",
     heroTitle: "Di un pacto y ponlo en custodia",
-    heroBody:
-      "El orbe de voz de ElevenLabs llega en un incremento posterior. Crea un pacto y mira el libro en vivo.",
+    heroBody: "Fija un tope de gasto, fondea con QR bancario local o USDC en Devnet, y deja que el guardián detenga una transferencia insegura antes de firmarla.",
     quickCreate: "Crear pacto rápido",
     creating: "Creando…",
     feedTitle: "Pactos en vivo",
@@ -71,17 +144,53 @@ export const COPY: Record<Locale, Copy> = {
     quickBody: "Borrador creado desde el panel de Pacto.",
     createError: "No se pudo guardar el pacto.",
     amount: "Monto",
+    invalidAmount: "Ingresa un monto en USDC mayor que cero.",
+    perTx: "Tope por transacción (USDC)",
+    daily: "Límite diario (USDC)",
+    freeze: "Congelar billetera de emergencia",
+    unfreeze: "Descongelar billetera",
+    domains: "Patrones de estafa bloqueados",
+    domainsHint: "Un patrón por línea. Una transferencia que mencione uno se rechaza antes de firmar.",
+    savePolicy: "Guardar guardianes",
+    savingPolicy: "Guardando…",
+    savedPolicy: "Guardianes guardados",
+    testBlock: "Probar bloqueo (200 USDC)",
+    checking: "Revisando…",
+    blockedTitle: "BLOQUEADO POR EL GUARDIÁN",
+    dismiss: "Cerrar",
+    fund: "Fondear pacto",
+    fundTitle: "Fondear pacto",
+    close: "Cerrar",
+    tabQr: "QR bancario local",
+    tabDevnet: "USDC Devnet al instante",
+    previewTitle: "Vista en moneda local",
+    previewHint: "Vista indicativa. Pollar cotiza el corredor real en PEN, ARS, BRL o USD.",
+    openRamp: "Abrir pago QR de Pollar",
+    rampUnavailable: "El pago QR de Pollar aparece cuando hay una clave de Pollar. Esta vista muestra el monto en moneda local.",
+    lockDevnet: "Bloquear en Devnet",
+    locking: "Bloqueando en Devnet…",
+    explorer: "Ver en Solana Explorer",
+    vault: "Bóveda de custodia",
+    policyError: "No se pudo guardar la política.",
+    fundError: "No se pudo fondear el pacto.",
+    demoPolicy: "Los guardianes se guardan para esta billetera.",
+    domainLabel: "Dominio de la contraparte",
+    domainHint: "Opcional. Se compara con la lista de estafas antes de construir la transacción.",
+    settlementUsdc: "USDC bloqueado en la custodia de Devnet.",
+    settlementSol: "Bloqueo confirmado en Devnet con el memo del pacto. La bóveda no tenía USDC, así que la transacción bloquea SOL.",
+    guardrailTitle: "Motor de guardianes",
+    risk: "Riesgo",
   },
   pt: {
     tagline: "Custódia por voz na Solana",
     guardrail: "ATIVO",
+    frozenBadge: "CONGELADA",
     connect: "Conectar carteira",
     demo: "Carteira demo na Devnet",
     disconnect: "Desconectar",
     connected: "Conectada",
     heroTitle: "Fale um pacto e coloque-o em custódia",
-    heroBody:
-      "O orbe de voz da ElevenLabs chega num incremento seguinte. Crie um pacto e acompanhe o livro ao vivo.",
+    heroBody: "Defina um teto de gasto, financie com QR bancário local ou USDC na Devnet, e deixe o guardião impedir uma transferência insegura antes da assinatura.",
     quickCreate: "Criar pacto rápido",
     creating: "A criar…",
     feedTitle: "Pactos ao vivo",
@@ -94,6 +203,42 @@ export const COPY: Record<Locale, Copy> = {
     quickBody: "Rascunho criado no painel do Pacto.",
     createError: "Não foi possível guardar o pacto.",
     amount: "Valor",
+    invalidAmount: "Informe um valor em USDC maior que zero.",
+    perTx: "Teto por transação (USDC)",
+    daily: "Limite diário (USDC)",
+    freeze: "Congelar carteira de emergência",
+    unfreeze: "Descongelar carteira",
+    domains: "Padrões de golpe bloqueados",
+    domainsHint: "Um padrão por linha. Uma transferência que mencione um deles é recusada antes da assinatura.",
+    savePolicy: "Guardar guardiões",
+    savingPolicy: "A guardar…",
+    savedPolicy: "Guardiões guardados",
+    testBlock: "Testar bloqueio (200 USDC)",
+    checking: "A verificar…",
+    blockedTitle: "BLOQUEADO PELO GUARDIÃO",
+    dismiss: "Fechar",
+    fund: "Financiar pacto",
+    fundTitle: "Financiar pacto",
+    close: "Fechar",
+    tabQr: "QR bancário local",
+    tabDevnet: "USDC Devnet imediato",
+    previewTitle: "Prévia em moeda local",
+    previewHint: "Prévia indicativa. A Pollar cotiza o corredor real em PEN, ARS, BRL ou USD.",
+    openRamp: "Abrir checkout QR da Pollar",
+    rampUnavailable: "O checkout QR da Pollar aparece quando há uma chave Pollar. Esta prévia mostra o valor em moeda local.",
+    lockDevnet: "Bloquear na Devnet",
+    locking: "A bloquear na Devnet…",
+    explorer: "Ver no Solana Explorer",
+    vault: "Cofre de custódia",
+    policyError: "Não foi possível guardar a política.",
+    fundError: "Não foi possível financiar o pacto.",
+    demoPolicy: "Os guardiões ficam guardados para esta carteira.",
+    domainLabel: "Domínio da contraparte",
+    domainHint: "Opcional. É comparado com a lista de golpes antes de a transação ser construída.",
+    settlementUsdc: "USDC bloqueado na custódia da Devnet.",
+    settlementSol: "Bloqueio confirmado na Devnet com o memo do pacto. O cofre não tinha USDC, então a transação bloqueia SOL.",
+    guardrailTitle: "Motor de guardiões",
+    risk: "Risco",
   },
 }
 

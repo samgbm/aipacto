@@ -4,12 +4,14 @@ import { Mic, Plus, Radio, ShieldCheck } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js"
 
+import { FundPactModal } from "@/components/FundPactModal"
+import { GuardrailPanel } from "@/components/GuardrailPanel"
 import { PollarConnectButton, useLanguage, useWalletShell } from "@/components/providers"
-import { formatUsdc, truncateAddress } from "@/lib/format"
+import { DEMO_DEVNET_ADDRESS, formatUsdc, truncateAddress } from "@/lib/format"
 import { LOCALES } from "@/lib/i18n"
 import { logError } from "@/lib/logger"
 import { seedMemoryPacts, subscribeMemoryPacts, upsertMemoryPact } from "@/lib/memory-store"
-import { parsePact, pactSchema, type Pact } from "@/lib/pact"
+import { parsePact, type Pact } from "@/lib/pact"
 import { createBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase"
 
 const STATUS_CLASS: Record<Pact["status"], string> = {
@@ -98,65 +100,58 @@ function usePactLedger(locale: "en" | "es" | "pt", creatorWallet: string | null)
     }
   }, [copy.createError])
 
-  const create = useCallback(async () => {
+  const create = useCallback(async (amountUsdc: number) => {
     setCreating(true)
     setError(null)
 
-    const draft = pactSchema.parse({
-      id: crypto.randomUUID(),
-      title: copy.quickTitle,
-      description: copy.quickBody,
-      status: "DRAFT",
-      amount_usdc: 25,
-      creator_wallet: creatorWallet,
-      counterparty_wallet: null,
-      locale,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-
-    const supabase = createBrowserSupabase()
-    if (!supabase || !isSupabaseConfigured()) {
-      upsertMemoryPact(draft)
-      setCreating(false)
-      return
-    }
-
-    const { data, error: insertError } = await supabase
-      .from("pacts")
-      .insert({
-        id: draft.id,
-        title: draft.title,
-        description: draft.description,
-        status: draft.status,
-        amount_usdc: draft.amount_usdc,
-        creator_wallet: draft.creator_wallet,
-        counterparty_wallet: draft.counterparty_wallet,
-        locale: draft.locale,
+    try {
+      const response = await fetch("/api/pacts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          title: copy.quickTitle,
+          description: copy.quickBody,
+          amountUsdc,
+          wallet: creatorWallet,
+          locale,
+        }),
       })
-      .select("*")
-      .single()
-
-    if (insertError) {
-      logError(insertError, { source: "create-pact" })
-      setError(copy.createError)
-    } else {
-      const saved = parsePact(data)
-      if (saved) {
-        setPacts((current) => upsertPact(current, saved))
+      const body = (await response.json()) as { data?: { pact?: unknown } }
+      const saved = parsePact(body.data?.pact)
+      if (!response.ok || !saved) {
+        setError(copy.createError)
+        return
       }
+      upsertMemoryPact(saved)
+      setPacts((current) => upsertPact(current, saved))
+    } catch (createError) {
+      logError(createError, { source: "create-pact" })
+      setError(copy.createError)
+    } finally {
+      setCreating(false)
     }
-
-    setCreating(false)
   }, [copy.createError, copy.quickBody, copy.quickTitle, creatorWallet, locale])
 
-  return { pacts, source, live, creating, error, create }
+  const replace = useCallback((pact: Pact) => {
+    upsertMemoryPact(pact)
+    setPacts((current) => upsertPact(current, pact))
+  }, [])
+
+  return { pacts, source, live, creating, error, create, replace }
 }
 
 export function Dashboard() {
   const { locale, setLocale, copy } = useLanguage()
   const wallet = useWalletShell()
-  const ledger = usePactLedger(locale, wallet.address)
+  const walletAddress = wallet.address ?? (wallet.mode === "loading" ? null : DEMO_DEVNET_ADDRESS)
+  const ledger = usePactLedger(locale, walletAddress)
+  const [amount, setAmount] = useState("10")
+  const [funding, setFunding] = useState<Pact | null>(null)
+  const [frozen, setFrozen] = useState(false)
+  const [block, setBlock] = useState<{ reasons: string[]; riskScore: number } | null>(null)
+  const onPolicy = useCallback((policy: { isFrozen: boolean }) => {
+    setFrozen(policy.isFrozen)
+  }, [])
 
   return (
     <div className="min-h-full bg-[#070b12] text-zinc-100">
@@ -191,6 +186,16 @@ export function Dashboard() {
 
             {wallet.mode === "pollar" ? <PollarConnectButton /> : null}
 
+            {wallet.mode === "loading" ? (
+              <button
+                type="button"
+                disabled
+                className="rounded-full bg-white/10 px-3 py-2 text-sm font-semibold text-zinc-300"
+              >
+                {copy.connect}
+              </button>
+            ) : null}
+
             {wallet.mode === "demo" ? (
               <button
                 type="button"
@@ -201,9 +206,9 @@ export function Dashboard() {
               </button>
             ) : null}
 
-            {wallet.address ? (
+            {walletAddress ? (
               <span className="rounded-full bg-white/5 px-3 py-2 font-mono text-xs text-zinc-100 ring-1 ring-white/10">
-                {truncateAddress(wallet.address)}
+                {truncateAddress(wallet.address ?? walletAddress)}
               </span>
             ) : null}
 
@@ -211,32 +216,78 @@ export function Dashboard() {
               {copy.devnet}
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-emerald-100 ring-1 ring-emerald-300/40">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ring-1 ${
+                frozen
+                  ? "bg-rose-400/15 text-rose-100 ring-rose-300/40"
+                  : "bg-emerald-400/15 text-emerald-100 ring-emerald-300/40"
+              }`}
+            >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              {copy.guardrail}
+              {frozen ? copy.frozenBadge : copy.guardrail}
             </span>
           </div>
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
+        {block ? (
+          <div
+            role="alert"
+            className="rounded-3xl border border-rose-400/60 bg-rose-500/15 p-4 text-rose-50 shadow-[0_0_48px_rgba(244,63,94,0.28)]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold tracking-[0.14em]">{copy.blockedTitle}</p>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {block.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 font-mono text-xs text-rose-100/80">
+                  {copy.risk} {block.riskScore}
+                </p>
+              </div>
+              <button type="button" onClick={() => setBlock(null)} className="text-sm font-semibold text-rose-100">
+                {copy.dismiss}
+              </button>
+            </div>
+          </div>
+        ) : null}
         <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-5 shadow-2xl shadow-black/30 sm:p-8">
           <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-xl">
               <p className="text-xs font-semibold tracking-[0.18em] text-emerald-200/80">SOLANA DEVNET</p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{copy.heroTitle}</h1>
               <p className="mt-3 text-sm leading-6 text-zinc-300 sm:text-base">{copy.heroBody}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  void ledger.create()
-                }}
-                disabled={ledger.creating}
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 disabled:opacity-60"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                {ledger.creating ? copy.creating : copy.quickCreate}
-              </button>
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-end">
+                <label className="text-sm text-zinc-300">
+                  {copy.amount}
+                  <input
+                    type="number"
+                    min={1}
+                    step="0.01"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    className="mt-1 w-full rounded-full border border-white/10 bg-black/30 px-3 py-2 font-mono text-sm text-white sm:w-32"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsedAmount = Number(amount)
+                    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+                      return
+                    }
+                    void ledger.create(parsedAmount)
+                  }}
+                  disabled={ledger.creating || !walletAddress}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  {ledger.creating ? copy.creating : copy.quickCreate}
+                </button>
+              </div>
               {ledger.error ? <p className="mt-3 text-sm text-rose-200">{ledger.error}</p> : null}
             </div>
 
@@ -248,6 +299,8 @@ export function Dashboard() {
             </div>
           </div>
         </section>
+
+        <GuardrailPanel wallet={walletAddress} onPolicy={onPolicy} onBlocked={setBlock} />
 
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
@@ -274,12 +327,46 @@ export function Dashboard() {
                   <p className="mt-4 font-mono text-sm text-emerald-100">
                     {pact.amount_usdc === null ? "—" : formatUsdc(pact.amount_usdc, locale)}
                   </p>
+                  {pact.status === "DRAFT" && walletAddress ? (
+                    <button
+                      type="button"
+                      onClick={() => setFunding(pact)}
+                      className="mt-4 rounded-full bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-zinc-950"
+                    >
+                      {copy.fund}
+                    </button>
+                  ) : null}
+                  {pact.fund_explorer_url ? (
+                    <a
+                      href={pact.fund_explorer_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-block text-sm font-semibold text-sky-200 underline"
+                    >
+                      {copy.explorer}
+                    </a>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
         </section>
       </main>
+      {funding && walletAddress ? (
+        <FundPactModal
+          pact={funding}
+          wallet={walletAddress}
+          pollarReady={wallet.mode === "pollar"}
+          onClose={() => setFunding(null)}
+          onFunded={(pact) => {
+            ledger.replace(pact)
+          }}
+          onBlocked={(alert) => {
+            setFunding(null)
+            setBlock(alert)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

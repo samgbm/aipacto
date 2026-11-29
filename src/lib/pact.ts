@@ -36,6 +36,16 @@ export const pactSchema = z.object({
   locale: pactLocaleSchema,
   created_at: z.string().min(1),
   updated_at: z.string().min(1),
+  fund_signature: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  fund_explorer_url: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
 })
 
 export type PactStatus = z.infer<typeof pactStatusSchema>

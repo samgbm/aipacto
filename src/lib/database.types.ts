@@ -16,6 +16,7 @@ export type Database = {
         Row: {
           created_at: string
           daily_cap_usdc: number | null
+          blocked_domains: string[]
           emergency_freeze: boolean
           id: string
           per_tx_cap_usdc: number | null
@@ -26,6 +27,7 @@ export type Database = {
         Insert: {
           created_at?: string
           daily_cap_usdc?: number | null
+          blocked_domains?: string[]
           emergency_freeze?: boolean
           id?: string
           per_tx_cap_usdc?: number | null
@@ -36,6 +38,7 @@ export type Database = {
         Update: {
           created_at?: string
           daily_cap_usdc?: number | null
+          blocked_domains?: string[]
           emergency_freeze?: boolean
           id?: string
           per_tx_cap_usdc?: number | null
@@ -53,6 +56,8 @@ export type Database = {
           creator_wallet: string | null
           description: string | null
           id: string
+          fund_explorer_url: string | null
+          fund_signature: string | null
           locale: string
           status: string
           title: string
@@ -65,6 +70,8 @@ export type Database = {
           creator_wallet?: string | null
           description?: string | null
           id?: string
+          fund_explorer_url?: string | null
+          fund_signature?: string | null
           locale?: string
           status?: string
           title: string
@@ -77,6 +84,8 @@ export type Database = {
           creator_wallet?: string | null
           description?: string | null
           id?: string
+          fund_explorer_url?: string | null
+          fund_signature?: string | null
           locale?: string
           status?: string
           title?: string

@@ -18,7 +18,7 @@ type LanguageContextValue = {
 }
 
 type WalletContextValue = {
-  mode: "pollar" | "demo"
+  mode: "pollar" | "demo" | "loading"
   address: string | null
   connectDemo: () => void
   disconnectDemo: () => void
@@ -168,13 +168,36 @@ class PollarBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
+const LOADING_WALLET: WalletContextValue = {
+  mode: "loading",
+  address: null,
+  connectDemo: () => undefined,
+  disconnectDemo: () => undefined,
+}
+
+function PollarClientGate({ apiKey, children }: { apiKey: string; children: ReactNode }) {
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    setReady(true)
+  }, [])
+
+  // Pollar reads Date.now() while constructing its client. Cache Components
+  // prerenders client components, so the provider mounts only after hydration.
+  if (!ready) {
+    return <WalletContext.Provider value={LOADING_WALLET}>{children}</WalletContext.Provider>
+  }
+
+  return <PollarBoundary apiKey={apiKey}>{children}</PollarBoundary>
+}
+
 export function AppProviders({ children }: { children: ReactNode }) {
   const apiKey = process.env.NEXT_PUBLIC_POLLAR_API_KEY?.trim()
 
   return (
     <LanguageProvider>
       {apiKey ? (
-        <PollarBoundary apiKey={apiKey}>{children}</PollarBoundary>
+        <PollarClientGate apiKey={apiKey}>{children}</PollarClientGate>
       ) : (
         <DemoWalletProvider>{children}</DemoWalletProvider>
       )}
