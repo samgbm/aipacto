@@ -1,11 +1,12 @@
 "use client"
 
-import { Mic, Plus, Radio, ShieldCheck } from "lucide-react"
+import { Plus, Radio, ShieldCheck } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js"
 
 import { FundPactModal } from "@/components/FundPactModal"
 import { GuardrailPanel } from "@/components/GuardrailPanel"
+import { VoiceOrb } from "@/components/VoiceOrb"
 import { PollarConnectButton, useLanguage, useWalletShell } from "@/components/providers"
 import { DEMO_DEVNET_ADDRESS, formatUsdc, truncateAddress } from "@/lib/format"
 import { LOCALES } from "@/lib/i18n"
@@ -255,8 +256,8 @@ export function Dashboard() {
           </div>
         ) : null}
         <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-5 shadow-2xl shadow-black/30 sm:p-8">
-          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-xl">
+          <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="order-2 w-full max-w-xl lg:order-1">
               <p className="text-xs font-semibold tracking-[0.18em] text-emerald-200/80">SOLANA DEVNET</p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{copy.heroTitle}</h1>
               <p className="mt-3 text-sm leading-6 text-zinc-300 sm:text-base">{copy.heroBody}</p>
@@ -291,11 +292,12 @@ export function Dashboard() {
               {ledger.error ? <p className="mt-3 text-sm text-rose-200">{ledger.error}</p> : null}
             </div>
 
-            <div className="grid h-40 w-40 place-items-center self-center rounded-full border border-emerald-300/20 bg-emerald-400/10 shadow-[0_0_80px_rgba(52,211,153,0.18)] sm:h-48 sm:w-48">
-              <div className="grid h-24 w-24 place-items-center rounded-full bg-emerald-300/80 text-zinc-950 animate-pulse">
-                <Mic className="h-8 w-8" aria-hidden="true" />
-              </div>
-              <span className="sr-only">{copy.orb}</span>
+            <div className="order-1 w-full lg:order-2 lg:w-auto">
+              <VoiceOrb
+                wallet={walletAddress}
+                onPact={ledger.replace}
+                onBlocked={setBlock}
+              />
             </div>
           </div>
         </section>

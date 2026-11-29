@@ -21,8 +21,8 @@
 - Never commit `.env` or `.env.local` files. 
  
 
-# Active Modifier: Increment 2 Rules
-- Use `@solana/web3.js@1.98.4` + `@solana/spl-token@0.4.15` (NEVER mix with `@solana/web3.js` v2 / `@solana/kit`).
-- Every on-chain action must write a Solana Memo instruction containing `pacto:<pactId>:<action>` and return a real `https://explorer.solana.com/tx/<sig>?cluster=devnet` link.
-- Guardrail evaluation MUST execute server-side in `src/lib/guardrails.ts` before any transaction is built or signed.
-- Use `@pollar/react` Ramp checkout for local bank QR funding, and keep the Demo Devnet Wallet fallback when `NEXT_PUBLIC_POLLAR_API_KEY` is missing. 
+# Active Modifier: Increment 3 Rules
+- Use `@elevenlabs/react` for conversational voice (`useConversation`) and a `/api/voice/tts` route for crisp spoken readback of guardrail warnings.
+- Use Vercel AI SDK v7 (`ai`) with `generateText` + `Output.object()` (do NOT use deprecated `generateObject`).
+- Primary model: `openai('gpt-6.2-sol')`. Automatic fallback on error/timeout: `anthropic('claude-haiku-5-5')`.
+- Capture and return Proof-of-Inference telemetry on every LLM call: `{ provider, model, responseId, latencyMs, usage, fallbackUsed }`. 

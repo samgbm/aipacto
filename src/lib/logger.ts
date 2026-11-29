@@ -10,6 +10,11 @@ export type LogEntry = {
 }
 
 const SENSITIVE_KEY = /key|token|secret|password|authorization|cookie/i
+const USAGE_KEY = /^(input|output|total|cache|noCache|cacheRead|cacheWrite)Tokens?$/i
+
+function isSensitive(key: string): boolean {
+  return SENSITIVE_KEY.test(key) && !USAGE_KEY.test(key)
+}
 
 export function createCorrelationId(): string {
   return crypto.randomUUID()
@@ -24,7 +29,7 @@ function redact(value: unknown): unknown {
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [
         key,
-        SENSITIVE_KEY.test(key) ? "[redacted]" : redact(entry),
+        isSensitive(key) ? "[redacted]" : redact(entry),
       ]),
     )
   }

@@ -60,6 +60,28 @@ export type Copy = {
   settlementSol: string
   guardrailTitle: string
   risk: string
+  voiceHint: string
+  voicePlaceholder: string
+  voiceSubmit: string
+  voiceListening: string
+  voiceParsing: string
+  voiceSpeaking: string
+  voiceTap: string
+  voiceEnd: string
+  voiceAgentLive: string
+  voiceAgentOff: string
+  voiceError: string
+  voiceMic: string
+  draftTitle: string
+  blockedCard: string
+  counterparty: string
+  deliverable: string
+  verifyLink: string
+  deadlineLabel: string
+  parserLocal: string
+  browserVoice: string
+  elevenVoice: string
+  voiceBlock: string
 }
 
 export const COPY: Record<Locale, Copy> = {
@@ -121,6 +143,28 @@ export const COPY: Record<Locale, Copy> = {
     settlementSol: "Devnet lock confirmed with the pact memo. The vault had no USDC, so the transaction locks SOL.",
     guardrailTitle: "Guardrail engine",
     risk: "Risk",
+    voiceHint: "Speak in English or Spanish, or tap a sample. No microphone required.",
+    voicePlaceholder: "Lock 10 USDC for Maria to ship the README…",
+    voiceSubmit: "Parse pact",
+    voiceListening: "Listening…",
+    voiceParsing: "Reading the pact…",
+    voiceSpeaking: "Speaking the terms…",
+    voiceTap: "Tap to speak",
+    voiceEnd: "End voice session",
+    voiceAgentLive: "ElevenLabs agent connected",
+    voiceAgentOff: "Samples and text work without a microphone. Add an agent id for the live conversation.",
+    voiceError: "That phrase could not become a pact.",
+    voiceMic: "Microphone unavailable. Use a sample or type the phrase.",
+    draftTitle: "Draft pact",
+    blockedCard: "Blocked pact",
+    counterparty: "Counterparty",
+    deliverable: "Deliverable",
+    verifyLink: "Verification",
+    deadlineLabel: "Deadline",
+    parserLocal: "Local parser",
+    browserVoice: "Browser voice",
+    elevenVoice: "ElevenLabs",
+    voiceBlock: "Over-cap sample",
   },
   es: {
     tagline: "Custodia por voz en Solana",
@@ -180,6 +224,28 @@ export const COPY: Record<Locale, Copy> = {
     settlementSol: "Bloqueo confirmado en Devnet con el memo del pacto. La bóveda no tenía USDC, así que la transacción bloquea SOL.",
     guardrailTitle: "Motor de guardianes",
     risk: "Riesgo",
+    voiceHint: "Habla en inglés o español, o toca un ejemplo. No hace falta micrófono.",
+    voicePlaceholder: "Crea un pacto de 15 USDC para Carlos…",
+    voiceSubmit: "Leer pacto",
+    voiceListening: "Escuchando…",
+    voiceParsing: "Leyendo el pacto…",
+    voiceSpeaking: "Diciendo los términos…",
+    voiceTap: "Toca para hablar",
+    voiceEnd: "Terminar voz",
+    voiceAgentLive: "Agente de ElevenLabs conectado",
+    voiceAgentOff: "Los ejemplos y el texto funcionan sin micrófono. Agrega un agent id para la conversación en vivo.",
+    voiceError: "Esa frase no se pudo convertir en un pacto.",
+    voiceMic: "Micrófono no disponible. Usa un ejemplo o escribe la frase.",
+    draftTitle: "Borrador de pacto",
+    blockedCard: "Pacto bloqueado",
+    counterparty: "Contraparte",
+    deliverable: "Entregable",
+    verifyLink: "Verificación",
+    deadlineLabel: "Plazo",
+    parserLocal: "Lector local",
+    browserVoice: "Voz del navegador",
+    elevenVoice: "ElevenLabs",
+    voiceBlock: "Ejemplo sobre el tope",
   },
   pt: {
     tagline: "Custódia por voz na Solana",
@@ -239,6 +305,28 @@ export const COPY: Record<Locale, Copy> = {
     settlementSol: "Bloqueio confirmado na Devnet com o memo do pacto. O cofre não tinha USDC, então a transação bloqueia SOL.",
     guardrailTitle: "Motor de guardiões",
     risk: "Risco",
+    voiceHint: "Fale em inglês ou espanhol, ou toque um exemplo. Não precisa de microfone.",
+    voicePlaceholder: "Crie um pacto de 15 USDC para Carlos…",
+    voiceSubmit: "Ler pacto",
+    voiceListening: "A ouvir…",
+    voiceParsing: "A ler o pacto…",
+    voiceSpeaking: "A dizer os termos…",
+    voiceTap: "Toque para falar",
+    voiceEnd: "Terminar voz",
+    voiceAgentLive: "Agente ElevenLabs ligado",
+    voiceAgentOff: "Os exemplos e o texto funcionam sem microfone. Adicione um agent id para a conversa ao vivo.",
+    voiceError: "Essa frase não virou um pacto.",
+    voiceMic: "Microfone indisponível. Use um exemplo ou escreva a frase.",
+    draftTitle: "Rascunho de pacto",
+    blockedCard: "Pacto bloqueado",
+    counterparty: "Contraparte",
+    deliverable: "Entrega",
+    verifyLink: "Verificação",
+    deadlineLabel: "Prazo",
+    parserLocal: "Leitor local",
+    browserVoice: "Voz do navegador",
+    elevenVoice: "ElevenLabs",
+    voiceBlock: "Exemplo acima do teto",
   },
 }
 
