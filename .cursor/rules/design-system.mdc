@@ -1,0 +1,45 @@
+---
+description: Pacto visual design system. Tokens, component classes, and the rules that keep the UI looking designed rather than generated.
+globs: src/components/**/*.tsx, src/app/**/*.tsx, src/app/**/*.css
+alwaysApply: false
+---
+
+# Pacto design system
+
+The source of truth is `src/app/globals.css`. Read it before changing any UI.
+
+## Tokens are the only palette
+
+Tailwind's default colour, type-size and shadow scales are cleared in `@theme`. Classes such as `text-zinc-400`, `text-sm` or `shadow-lg` generate nothing. Use the Pacto tokens:
+
+- Surfaces: `bg-canvas` (true black), `bg-surface-1` to `bg-surface-4`. Depth comes from the lightness step plus a hairline (`border-line`, `border-line-strong`), not from drop shadows.
+- Text: `text-ink`, `text-ink-muted`, `text-ink-subtle`. `ink-subtle` is for secondary text on `canvas` or `surface-1` only; it drops below 4.5:1 on `surface-3`.
+- State: `positive`, `info`, `warning`, `danger`. Brand green is `brand`.
+- Type: `text-micro`, `text-caption`, `text-body`, `text-lead`, `text-title`, `text-headline`, `text-display`, `text-display-lg`, `text-display-xl`.
+- Radius by hierarchy: `rounded-control` (inputs, buttons), `rounded-panel` (cards), `rounded-sheet` (dialogs).
+- Shadow: `shadow-control`, `shadow-float`. `shadow-float` is for things that actually float (dialogs, menus).
+
+Add a token to `@theme` before reaching for an arbitrary value.
+
+## Use the component classes
+
+`.btn` with `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-danger-solid`, `.btn-sm`; `.field` and `.field-label`; `.panel`; `.badge` with `.badge-dot` and `.tone-info|positive|warning|danger`; `.segmented` and `.segmented-item`; `.link`; `.scrim` and `.sheet`.
+
+Do not restyle these inline. If a variant is missing, add it in `globals.css`.
+
+## Rules
+
+- One primary button per view, and it is white. Colour is reserved for state: green means settled or safe, red means blocked or destructive, blue is network info, amber is in progress.
+- The voice orb is the only object with gradient, glow and motion. Nothing else gets a gradient fill, a glow halo or gradient text.
+- Sentence case everywhere. No ALL-CAPS labels, no letter-spaced eyebrows above headings, no emoji as icons. Icons come from `lucide-react`.
+- Hanken Grotesk (`font-sans`) for all UI. `font-mono` only for addresses, transaction hashes, patterns and telemetry.
+- Money and counts use `tabular-nums`.
+- Lists of records are rows inside one `.panel` with `divide-y divide-line`, not a grid of cards. Do not nest a panel in a panel; use `bg-surface-2` blocks inside.
+- Every user-facing string goes through `src/lib/i18n.ts` in EN, ES and PT. Layouts must survive the longest of the three.
+- Mobile first. Touch targets are at least 44px, inputs render at 16px on small screens (iOS zooms otherwise), and nothing scrolls horizontally at 360px.
+- Keep the global `:focus-visible` ring. Motion is 150 to 250ms on `--ease-out-strong`, only on `transform` and `opacity`, and must respect `prefers-reduced-motion`.
+- Pollar's wallet UI is themed through the `--pollar-*` variables at the bottom of `globals.css`. Change them there.
+
+## Checking a change
+
+Look at it at 390px and 1440px in EN and ES, including the blocked state (over-cap sample) and the fund dialog, before calling it done.

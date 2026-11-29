@@ -1,6 +1,6 @@
 "use client"
 
-import { ShieldAlert } from "lucide-react"
+import { Snowflake } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { useLanguage } from "@/components/providers"
@@ -162,90 +162,106 @@ export function GuardrailPanel({
   }
 
   return (
-    <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-      <div className="flex items-center gap-2">
-        <ShieldAlert className="h-4 w-4 text-emerald-200" aria-hidden="true" />
-        <h2 className="text-lg font-semibold">{copy.guardrailTitle}</h2>
-      </div>
-      <p className="mt-1 text-sm text-zinc-400">{wallet ? copy.demoPolicy : copy.connect}</p>
+    <section aria-labelledby="guardrail-title">
+      <h2 id="guardrail-title" className="text-title font-semibold">
+        {copy.guardrailTitle}
+      </h2>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="text-sm text-zinc-300">
-          {copy.perTx}
-          <input
-            type="number"
-            min={1}
-            step={1}
-            value={form.maxPerTxUsdc}
-            onChange={(event) => setForm((current) => ({ ...current, maxPerTxUsdc: event.target.value }))}
-            className="mt-1 w-full rounded-2xl border border-white/10 bg-black/30 px-3 py-2 font-mono text-sm text-white"
+      <div className="panel mt-4 p-5 sm:p-6">
+        <p className="text-caption text-ink-muted">{wallet ? copy.demoPolicy : copy.connect}</p>
+
+        <div className="mt-5 grid items-end gap-4 sm:grid-cols-2">
+          <label className="field-label">
+            {copy.perTx}
+            <input
+              type="number"
+              name="maxPerTxUsdc"
+              inputMode="decimal"
+              autoComplete="off"
+              min={1}
+              step={1}
+              value={form.maxPerTxUsdc}
+              onChange={(event) => setForm((current) => ({ ...current, maxPerTxUsdc: event.target.value }))}
+              className="field tabular-nums"
+            />
+          </label>
+          <label className="field-label">
+            {copy.daily}
+            <input
+              type="number"
+              name="dailyLimitUsdc"
+              inputMode="decimal"
+              autoComplete="off"
+              min={1}
+              step={1}
+              value={form.dailyLimitUsdc}
+              onChange={(event) => setForm((current) => ({ ...current, dailyLimitUsdc: event.target.value }))}
+              className="field tabular-nums"
+            />
+          </label>
+        </div>
+
+        <label className="field-label mt-4">
+          {copy.domains}
+          <textarea
+            name="blockedDomains"
+            autoComplete="off"
+            spellCheck={false}
+            value={form.blockedDomains}
+            onChange={(event) => setForm((current) => ({ ...current, blockedDomains: event.target.value }))}
+            rows={4}
+            className="field font-mono"
           />
         </label>
-        <label className="text-sm text-zinc-300">
-          {copy.daily}
-          <input
-            type="number"
-            min={1}
-            step={1}
-            value={form.dailyLimitUsdc}
-            onChange={(event) => setForm((current) => ({ ...current, dailyLimitUsdc: event.target.value }))}
-            className="mt-1 w-full rounded-2xl border border-white/10 bg-black/30 px-3 py-2 font-mono text-sm text-white"
-          />
-        </label>
+        <p className="mt-1.5 text-micro text-ink-subtle">{copy.domainsHint}</p>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              void persist(form)
+            }}
+            disabled={!wallet || saving}
+            className="btn btn-primary grow"
+          >
+            {saving ? copy.savingPolicy : copy.savePolicy}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void testBlock()
+            }}
+            disabled={!wallet || testing || saving}
+            className="btn btn-secondary grow"
+          >
+            {testing ? copy.checking : copy.testBlock}
+          </button>
+        </div>
+
+        {notice ? (
+          <p className="mt-3 text-caption text-positive" aria-live="polite">
+            {notice}
+          </p>
+        ) : null}
+        {error ? <p className="mt-3 text-caption text-danger">{error}</p> : null}
+
+        <div className="mt-6 border-t border-line pt-5">
+          <button
+            type="button"
+            aria-pressed={form.isFrozen}
+            onClick={() => {
+              const next = { ...form, isFrozen: !form.isFrozen }
+              setForm(next)
+              void persist(next)
+            }}
+            disabled={!wallet || saving}
+            className={`btn w-full ${form.isFrozen ? "btn-danger-solid" : "btn-danger"}`}
+          >
+            <Snowflake className="h-4 w-4" aria-hidden="true" />
+            {form.isFrozen ? copy.unfreeze : copy.freeze}
+          </button>
+        </div>
       </div>
-
-      <label className="mt-3 block text-sm text-zinc-300">
-        {copy.domains}
-        <textarea
-          value={form.blockedDomains}
-          onChange={(event) => setForm((current) => ({ ...current, blockedDomains: event.target.value }))}
-          rows={3}
-          className="mt-1 w-full rounded-2xl border border-white/10 bg-black/30 px-3 py-2 font-mono text-sm text-white"
-        />
-      </label>
-      <p className="mt-1 text-xs text-zinc-500">{copy.domainsHint}</p>
-
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => {
-            void persist(form)
-          }}
-          disabled={!wallet || saving}
-          className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-50"
-        >
-          {saving ? copy.savingPolicy : copy.savePolicy}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            void testBlock()
-          }}
-          disabled={!wallet || testing || saving}
-          className="rounded-full bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-100 ring-1 ring-rose-400/40 disabled:opacity-50"
-        >
-          {testing ? copy.checking : copy.testBlock}
-        </button>
-      </div>
-
-      <button
-        type="button"
-        aria-pressed={form.isFrozen}
-        onClick={() => {
-          const next = { ...form, isFrozen: !form.isFrozen }
-          setForm(next)
-          void persist(next)
-        }}
-        disabled={!wallet || saving}
-        className={`mt-4 w-full rounded-2xl px-4 py-3 text-sm font-semibold disabled:opacity-50 ${
-          form.isFrozen ? "bg-rose-500 text-white" : "bg-rose-500/20 text-rose-50 ring-1 ring-rose-400/50"
-        }`}
-      >
-        {form.isFrozen ? copy.unfreeze : copy.freeze}
-      </button>
-
-      {notice ? <p className="mt-3 text-sm text-emerald-200">{notice}</p> : null}
-      {error ? <p className="mt-3 text-sm text-rose-200">{error}</p> : null}
     </section>
   )
 }

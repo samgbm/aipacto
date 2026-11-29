@@ -1,5 +1,6 @@
 "use client"
 
+import { ArrowUpRight } from "lucide-react"
 import { useState } from "react"
 
 import { useLanguage } from "@/components/providers"
@@ -21,6 +22,12 @@ const STEP_LABEL: Record<VerifyAgentEvent["step"], keyof Copy> = {
   settled: "stepSettled",
   rejected: "stepRejected",
   error: "verifyError",
+}
+
+const STEP_TONE: Partial<Record<VerifyAgentEvent["step"], string>> = {
+  settled: "bg-positive",
+  rejected: "bg-danger",
+  error: "bg-danger",
 }
 
 export function VerifyDeliverable({ pact, onUpdate }: VerifyDeliverableProps) {
@@ -107,64 +114,74 @@ export function VerifyDeliverable({ pact, onUpdate }: VerifyDeliverableProps) {
   }
 
   return (
-    <div className="mt-4 border-t border-white/10 pt-4">
+    <div className="mt-4">
       {pact.status !== "SETTLED" ? (
         <>
-          <label className="block text-sm text-zinc-300">
-            {copy.verifyUrl}
-            <input
-              type="url"
-              inputMode="url"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://github.com/vercel/next.js"
-              className="mt-1 w-full rounded-2xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
-            />
-          </label>
-          <p className="mt-1 text-xs text-zinc-500">{copy.verifyHint}</p>
-          <button
-            type="button"
-            onClick={() => void verify()}
-            disabled={running}
-            className="mt-3 w-full rounded-full bg-sky-300 px-3 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-60 sm:w-auto"
-          >
-            {running ? copy.verifying : copy.verify}
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <label className="field-label min-w-0 flex-1">
+              {copy.verifyUrl}
+              <input
+                type="url"
+                name="verificationUrl"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                placeholder="https://github.com/vercel/next.js"
+                className="field"
+              />
+            </label>
+            <button type="button" onClick={() => void verify()} disabled={running} className="btn btn-secondary shrink-0">
+              {running ? copy.verifying : copy.verify}
+            </button>
+          </div>
+          <p className="mt-1.5 text-micro text-ink-subtle">{copy.verifyHint}</p>
         </>
       ) : null}
 
       {events.length > 0 ? (
-        <ol className="mt-3 space-y-1 text-xs text-zinc-300">
+        <ol className="mt-4 space-y-2 text-caption">
           {events.map((event) => (
-            <li key={event.step}>
-              <span className="font-semibold text-white">{copy[STEP_LABEL[event.step]]}.</span> {event.message}
+            <li key={event.step} className="flex gap-2.5">
+              <span
+                className={`mt-[0.4375rem] h-1 w-1 shrink-0 rounded-full ${STEP_TONE[event.step] ?? "bg-info"}`}
+                aria-hidden="true"
+              />
+              <span className="min-w-0 break-words text-ink-muted">
+                <span className="font-semibold text-ink">{copy[STEP_LABEL[event.step]]}.</span> {event.message}
+              </span>
             </li>
           ))}
         </ol>
       ) : null}
 
-      {error ? <p className="mt-2 text-sm text-rose-200">{error}</p> : null}
+      {error ? <p className="mt-3 text-caption text-danger">{error}</p> : null}
 
       {proofTitle || excerpt ? (
-        <p className="mt-3 text-xs leading-5 text-zinc-400">
-          <span className="font-semibold text-zinc-200">{copy.proofExcerpt}. </span>
+        <p className="mt-4 rounded-control bg-surface-2 p-3.5 text-caption leading-5 break-words text-ink-muted">
+          <span className="font-semibold text-ink">{copy.proofExcerpt}. </span>
           {proofTitle ? `${proofTitle}. ` : null}
           {excerpt}
         </p>
       ) : null}
 
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {x402Url ? (
-          <a href={x402Url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-sky-200 underline">
-            {copy.x402Link}
-          </a>
-        ) : null}
-        {settlementUrl ? (
-          <a href={settlementUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-emerald-200 underline">
-            {copy.settlementLink}
-          </a>
-        ) : null}
-      </div>
+      {x402Url || settlementUrl ? (
+        <div className="mt-3 flex flex-col items-start gap-2 first:mt-0 sm:flex-row sm:flex-wrap sm:gap-x-4">
+          {x402Url ? (
+            <a href={x402Url} target="_blank" rel="noreferrer" className="link">
+              {copy.x402Link}
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ) : null}
+          {settlementUrl ? (
+            <a href={settlementUrl} target="_blank" rel="noreferrer" className="link">
+              {copy.settlementLink}
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }
