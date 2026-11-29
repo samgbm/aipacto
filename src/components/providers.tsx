@@ -151,7 +151,8 @@ class PollarBoundary extends Component<BoundaryProps, BoundaryState> {
           },
           styles: {
             theme: "dark",
-            accentColor: "#34d399",
+            // Matches .btn-primary. globals.css maps the rest of Pollar onto the Pacto tokens.
+            accentColor: "#e9eaec",
             emailEnabled: true,
             embeddedWallets: true,
             providers: {

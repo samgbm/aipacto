@@ -237,7 +237,7 @@ function VoiceStation({ wallet, onPact, onBlocked }: VoiceOrbProps) {
 
   const connected = conversation.status === "connected"
   const blocked = card ? !card.guardrail.allowed : false
-  const scale = 1 + level * 0.16
+  const live = connected || phase === "listening"
   const listening = phase === "listening" || (connected && conversation.mode === "listening")
   const speaking = phase === "speaking" || (connected && conversation.isSpeaking)
   const status = listening
@@ -249,142 +249,139 @@ function VoiceStation({ wallet, onPact, onBlocked }: VoiceOrbProps) {
         : connected
           ? copy.voiceAgentLive
           : copy.voiceTap
+  const samples = [
+    { tag: "EN", phrase: SAMPLE_TRANSCRIPTS.en, danger: false },
+    { tag: "ES", phrase: SAMPLE_TRANSCRIPTS.es, danger: false },
+    { tag: copy.voiceBlock, phrase: SAMPLE_TRANSCRIPTS.block, danger: true },
+  ]
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-4">
-      <button
-        type="button"
-        onClick={() => void onOrb()}
-        disabled={phase === "parsing" || phase === "speaking" || !wallet}
-        aria-pressed={connected || phase === "listening"}
-        aria-label={connected ? copy.voiceEnd : copy.orb}
-        className={`relative grid h-40 w-40 place-items-center rounded-full border transition disabled:opacity-60 sm:h-48 sm:w-48 ${
-          blocked
-            ? "border-rose-300/40 bg-rose-400/10 shadow-[0_0_80px_rgba(244,63,94,0.28)]"
-            : "border-emerald-300/30 bg-emerald-400/10 shadow-[0_0_80px_rgba(52,211,153,0.2)]"
-        }`}
-        style={{ transform: `scale(${scale})` }}
-      >
-        <span
-          className={`absolute inset-3 rounded-full border ${
-            phase === "listening" || connected ? "animate-ping border-emerald-200/50" : "border-emerald-200/20"
-          }`}
-        />
-        <span
-          className={`grid h-24 w-24 place-items-center rounded-full text-zinc-950 ${
-            blocked ? "bg-rose-300" : "bg-emerald-300"
-          }`}
-        >
-          {connected ? <Square className="h-8 w-8" aria-hidden="true" /> : <Mic className="h-8 w-8" aria-hidden="true" />}
-        </span>
-      </button>
-      <p className="text-sm text-zinc-300" aria-live="polite">
-        {status}
-      </p>
-
-      <form
-        className="flex w-full flex-col gap-2"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit(draft)
-        }}
-      >
-        <label className="text-left text-xs font-semibold tracking-[0.14em] text-emerald-200/80" htmlFor="voice-transcript">
-          {copy.voiceHint}
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            id="voice-transcript"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={copy.voicePlaceholder}
-            className="w-full rounded-full border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white outline-none placeholder:text-zinc-500"
-          />
+    <div className="panel w-full">
+      <div className="flex flex-col items-center px-5 pt-14 pb-7 sm:px-8 sm:pt-16">
+        <div className="orb-stage" data-live={live} data-tone={blocked ? "danger" : undefined}>
+          <span className="orb-halo" style={{ transform: `scale(${1 + level * 0.3})` }} aria-hidden="true" />
+          <span className="orb-ring" aria-hidden="true" />
+          <span className="orb-ring" aria-hidden="true" />
           <button
-            type="submit"
-            disabled={phase === "parsing" || phase === "speaking" || !wallet || !draft.trim()}
-            className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+            type="button"
+            onClick={() => void onOrb()}
+            disabled={phase === "parsing" || phase === "speaking" || !wallet}
+            aria-pressed={live}
+            aria-label={connected ? copy.voiceEnd : copy.orb}
+            className="orb"
           >
-            {copy.voiceSubmit}
+            {connected ? (
+              <Square className="h-8 w-8" fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Mic className="h-9 w-9" strokeWidth={1.75} aria-hidden="true" />
+            )}
           </button>
         </div>
-      </form>
-
-      <div className="flex w-full flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => void submit(SAMPLE_TRANSCRIPTS.en)}
-          disabled={phase === "parsing" || !wallet}
-          className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/[0.06] disabled:opacity-60"
-        >
-          EN · {SAMPLE_TRANSCRIPTS.en}
-        </button>
-        <button
-          type="button"
-          onClick={() => void submit(SAMPLE_TRANSCRIPTS.es)}
-          disabled={phase === "parsing" || !wallet}
-          className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/[0.06] disabled:opacity-60"
-        >
-          ES · {SAMPLE_TRANSCRIPTS.es}
-        </button>
-        <button
-          type="button"
-          onClick={() => void submit(SAMPLE_TRANSCRIPTS.block)}
-          disabled={phase === "parsing" || !wallet}
-          className="rounded-2xl border border-rose-300/20 bg-rose-400/5 px-3 py-2 text-left text-sm text-rose-100 hover:bg-rose-400/10 disabled:opacity-60"
-        >
-          {copy.voiceBlock} · {SAMPLE_TRANSCRIPTS.block}
-        </button>
+        <p className="mt-12 text-body font-medium text-ink" aria-live="polite">
+          {status}
+        </p>
       </div>
 
-      <p className="text-center text-xs text-zinc-500">{AGENT_ID ? copy.voiceAgentLive : copy.voiceAgentOff}</p>
-      {error ? <p className="text-sm text-rose-200">{error}</p> : null}
-
-      {card ? (
-        <article
-          id="draft-pact-card"
-          aria-live="polite"
-          className={`w-full rounded-2xl border p-4 text-left ${
-            card.guardrail.allowed ? "border-emerald-300/30 bg-emerald-400/10" : "border-rose-300/40 bg-rose-400/10"
-          }`}
+      <div className="border-t border-line px-5 py-5 sm:px-6 sm:py-6">
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submit(draft)
+          }}
         >
-          <p className="text-xs font-semibold tracking-[0.14em] text-zinc-200">
-            {card.guardrail.allowed ? copy.draftTitle : copy.blockedCard}
-          </p>
-          <h3 className="mt-2 text-base font-medium text-white">
-            {card.intent.counterpartyName}: {card.intent.deliverableDescription}
-          </h3>
-          <p className="mt-2 font-mono text-sm text-emerald-100">{formatUsdc(card.intent.amountUsdc, card.intent.language)}</p>
-          <dl className="mt-3 space-y-1 text-sm text-zinc-300">
-            <div>
-              <dt className="inline text-zinc-500">{copy.counterparty} </dt>
-              <dd className="inline">{card.intent.counterpartyName}</dd>
-            </div>
-            <div>
-              <dt className="inline text-zinc-500">{copy.deliverable} </dt>
-              <dd className="inline">{card.intent.deliverableDescription}</dd>
-            </div>
-            {card.intent.verificationUrl ? (
-              <div>
-                <dt className="inline text-zinc-500">{copy.verifyLink} </dt>
-                <dd className="inline break-all">{card.intent.verificationUrl}</dd>
-              </div>
-            ) : null}
-            {card.intent.deadlineHours ? (
-              <div>
-                <dt className="inline text-zinc-500">{copy.deadlineLabel} </dt>
-                <dd className="inline">{card.intent.deadlineHours}h</dd>
-              </div>
-            ) : null}
-          </dl>
-          <p className="mt-3 text-sm leading-6 text-zinc-200">{card.spokenText}</p>
-          <p className="mt-3 font-mono text-[11px] text-zinc-400">
-            {card.telemetry.provider === "local" ? copy.parserLocal : card.telemetry.provider} · {card.telemetry.model} ·{" "}
-            {card.telemetry.responseId} · {card.telemetry.latencyMs}ms
-            {voiceLabel ? ` · ${voiceLabel}` : ""}
-          </p>
-        </article>
-      ) : null}
+          <label className="text-caption font-medium text-ink-muted" htmlFor="voice-transcript">
+            {copy.voiceHint}
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="voice-transcript"
+              name="transcript"
+              autoComplete="off"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={copy.voicePlaceholder}
+              className="field"
+            />
+            <button
+              type="submit"
+              disabled={phase === "parsing" || phase === "speaking" || !wallet || !draft.trim()}
+              className="btn btn-primary shrink-0"
+            >
+              {copy.voiceSubmit}
+            </button>
+          </div>
+        </form>
+
+        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-control border border-line">
+          {samples.map((sample) => (
+            <li key={sample.phrase}>
+              <button
+                type="button"
+                onClick={() => void submit(sample.phrase)}
+                disabled={phase === "parsing" || !wallet}
+                className="grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 px-3.5 py-2.5 text-left text-caption text-ink-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink disabled:opacity-50"
+              >
+                <span
+                  className={`shrink-0 text-micro font-semibold ${sample.danger ? "text-danger" : "text-ink-subtle"}`}
+                >
+                  {sample.tag}
+                </span>
+                <span className="break-words">{sample.phrase}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-4 text-micro text-ink-subtle">{AGENT_ID ? copy.voiceAgentLive : copy.voiceAgentOff}</p>
+        {error ? <p className="mt-3 text-caption text-danger">{error}</p> : null}
+
+        {card ? (
+          <article
+            id="draft-pact-card"
+            aria-live="polite"
+            className={`mt-5 rounded-control border p-4 sm:p-5 ${
+              card.guardrail.allowed ? "border-line bg-surface-2" : "border-danger/35 bg-danger/10"
+            }`}
+          >
+            <span className={`badge ${card.guardrail.allowed ? "tone-positive" : "tone-danger"}`}>
+              {card.guardrail.allowed ? copy.draftTitle : copy.blockedCard}
+            </span>
+            <h3 className="mt-3 text-body font-semibold break-words text-ink">
+              {card.intent.counterpartyName}: {card.intent.deliverableDescription}
+            </h3>
+            <p className="mt-1 text-title font-semibold text-ink tabular-nums">
+              {formatUsdc(card.intent.amountUsdc, card.intent.language)}
+            </p>
+            <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-caption">
+              <dt className="text-ink-subtle">{copy.counterparty}</dt>
+              <dd className="break-words text-ink">{card.intent.counterpartyName}</dd>
+              <dt className="text-ink-subtle">{copy.deliverable}</dt>
+              <dd className="break-words text-ink">{card.intent.deliverableDescription}</dd>
+              {card.intent.verificationUrl ? (
+                <>
+                  <dt className="text-ink-subtle">{copy.verifyLink}</dt>
+                  <dd className="break-all text-ink">{card.intent.verificationUrl}</dd>
+                </>
+              ) : null}
+              {card.intent.deadlineHours ? (
+                <>
+                  <dt className="text-ink-subtle">{copy.deadlineLabel}</dt>
+                  <dd className="text-ink tabular-nums">{card.intent.deadlineHours}h</dd>
+                </>
+              ) : null}
+            </dl>
+            <p className="mt-4 text-caption leading-5 text-ink-muted">{card.spokenText}</p>
+            <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-3 font-mono text-micro text-ink-subtle">
+              <span>{card.telemetry.provider === "local" ? copy.parserLocal : card.telemetry.provider}</span>
+              <span>{card.telemetry.model}</span>
+              <span className="break-all">{card.telemetry.responseId}</span>
+              <span>{card.telemetry.latencyMs}ms</span>
+              {voiceLabel ? <span>{voiceLabel}</span> : null}
+            </p>
+          </article>
+        ) : null}
+      </div>
     </div>
   )
 }
