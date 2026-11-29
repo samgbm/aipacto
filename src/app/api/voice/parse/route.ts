@@ -117,6 +117,11 @@ function draftFromIntent(intent: PactIntent, wallet: string): Pact {
     updated_at: now,
     fund_signature: null,
     fund_explorer_url: null,
+    verification_url: intent.verificationUrl,
+    x402_signature: null,
+    x402_explorer_url: null,
+    settlement_signature: null,
+    settlement_explorer_url: null,
   })
 }
 

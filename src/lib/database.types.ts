@@ -59,9 +59,14 @@ export type Database = {
           fund_explorer_url: string | null
           fund_signature: string | null
           locale: string
+          settlement_explorer_url: string | null
+          settlement_signature: string | null
           status: string
           title: string
           updated_at: string
+          verification_url: string | null
+          x402_explorer_url: string | null
+          x402_signature: string | null
         }
         Insert: {
           amount_usdc?: number | null
@@ -73,9 +78,14 @@ export type Database = {
           fund_explorer_url?: string | null
           fund_signature?: string | null
           locale?: string
+          settlement_explorer_url?: string | null
+          settlement_signature?: string | null
           status?: string
           title: string
           updated_at?: string
+          verification_url?: string | null
+          x402_explorer_url?: string | null
+          x402_signature?: string | null
         }
         Update: {
           amount_usdc?: number | null
@@ -87,9 +97,14 @@ export type Database = {
           fund_explorer_url?: string | null
           fund_signature?: string | null
           locale?: string
+          settlement_explorer_url?: string | null
+          settlement_signature?: string | null
           status?: string
           title?: string
           updated_at?: string
+          verification_url?: string | null
+          x402_explorer_url?: string | null
+          x402_signature?: string | null
         }
         Relationships: []
       }

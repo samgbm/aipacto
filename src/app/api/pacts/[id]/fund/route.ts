@@ -2,10 +2,12 @@ import { connection } from "next/server"
 import { z } from "zod"
 
 import { assessTransfer } from "@/lib/assess-transfer"
+import { findHttpUrl } from "@/lib/firecrawl"
 import { apiJson } from "@/lib/http"
 import { createCorrelationId, log, logError } from "@/lib/logger"
 import { getPactById, markPactFunded } from "@/lib/pact-store"
 import { GuardrailStoreError } from "@/lib/policy-store"
+import { inspectUntrustedUrl } from "@/lib/scam-shield"
 import { SolanaEscrowError, lockPactFunds } from "@/lib/solana"
 
 const bodySchema = z.object({
@@ -41,7 +43,27 @@ export async function POST(request: Request, context: RouteContext) {
       return apiJson({ ok: false, error: "The pact needs an amount before it can be funded." }, 400, correlationId)
     }
 
-    const domain = [parsed.data.domain, pact.title, pact.description].filter(Boolean).join(" ")
+    const proofUrl = pact.verification_url ?? findHttpUrl(parsed.data.domain ?? null)
+    if (proofUrl) {
+      const scan = await inspectUntrustedUrl(proofUrl, correlationId)
+      if (scan?.suspicious) {
+        return apiJson(
+          {
+            ok: false,
+            data: {
+              decision: { allowed: false, riskScore: scan.riskScore, reasons: scan.signals },
+              transactionSent: false,
+              pact,
+            },
+            error: "BLOCKED BY GUARDRAIL",
+          },
+          403,
+          correlationId,
+        )
+      }
+    }
+
+    const domain = [proofUrl, parsed.data.domain, pact.title, pact.description].filter(Boolean).join(" ")
     const assessment = await assessTransfer({
       wallet: parsed.data.wallet,
       amountUsdc: pact.amount_usdc,
