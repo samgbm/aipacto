@@ -28,6 +28,11 @@
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "9.0.1"
+    }
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/turbopack": "4.3.5",
