@@ -1,0 +1,26 @@
+# AIPACTO — Global Cursor Agent Rules (Dev3pack 2026) 
+ 
+
+## Stack & Version Discipline 
+- Always use Next.js 16 App Router (`src/` directory), TypeScript strict mode, and Tailwind CSS v4. 
+- Respect pinned 2026 package versions from `docs/PROJECT_BRIEF.md`. Do NOT upgrade or downgrade major versions. 
+- For Solana, use `@solana/web3.js@1.98.4` + `@solana/spl-token@0.4.15` ONLY. Never mix with `@solana/web3.js` v2 or `@solana/kit`. 
+- For AI calls, use Vercel AI SDK v7 (`ai@7.0.184`) with `generateText` + `Output.object()`. NEVER use deprecated `generateObject`. 
+- Primary LLM: `openai('gpt-6.2-sol')`. Automatic fallback: `anthropic('claude-haiku-5-5')`. Always log Proof-of-Inference telemetry (`provider`, `model`, `responseId`, `latencyMs`, `usage`, `fallbackUsed`). 
+ 
+
+## Architecture & Safety 
+- All API routes must return structured JSON: `{ ok: boolean, data?: unknown, error?: string, timestamp: string }`. 
+- Log all server/client errors via `src/lib/logger.ts` with correlation IDs. Never leak secret env vars to the client or `/api/health`. 
+- Guardrail policy evaluation MUST happen server-side before any Solana transaction is constructed or signed. 
+- Keep UI mobile-first, dark-mode fintech aesthetic, clean, and bilingual-ready (EN / ES). 
+ 
+
+## Verification Before Finishing Any Increment 
+- Always run `npm run test` and `npm run build` and fix all TypeScript/lint/build errors before committing. 
+- Never commit `.env` or `.env.local` files. 
+ 
+
+# Active Modifier: Increment 1 Rules 
+- Use `@pollar/core@0.12.1` and `@pollar/react@0.12.1` for wallet auth; gracefully render a Demo Devnet Wallet fallback button if `NEXT_PUBLIC_POLLAR_API_KEY` is missing so the UI never crashes. 
+- Use `@supabase/supabase-js@2.119.2` with typed helpers in `src/lib/supabase.ts` and an in-memory fallback store if Supabase env vars are not yet configured. 
